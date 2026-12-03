@@ -570,6 +570,13 @@
             <span class="text-xs text-slate-400">Viu algum serviço parecido no Instagram? Cite no simulador ou mande o print no WhatsApp.</span>
             <a href="https://www.instagram.com/pontisoldas" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-arc hover:underline">Abrir @pontisoldas →</a>
           </div>
+          <div class="mt-3 rounded-xl border border-bordersteel bg-obsidian/80 p-3 text-sm text-slate-300">
+            Se o Instagram abrir no navegador, não precisa instalar outro aplicativo: copie o perfil e procure no Instagram que já usa.
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button type="button" data-copy-instagram="@pontisoldas" class="rounded-lg border border-arc/50 px-3 py-2 text-xs font-bold text-arc">Copiar @pontisoldas</button>
+              <button type="button" data-copy-instagram="@ricardosoldasoficial" class="rounded-lg border border-bordersteel px-3 py-2 text-xs font-bold text-slate-200">Copiar @ricardosoldasoficial</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1263,19 +1270,25 @@
         });
       });
 
-      // No Chrome para Android, solicita especificamente o Instagram convencional.
-      // Outros navegadores e iOS mantêm os links HTTPS normais.
-      if (/Android/i.test(navigator.userAgent) && /Chrome\//i.test(navigator.userAgent) && !/; wv\)|SamsungBrowser|EdgA|OPR\//i.test(navigator.userAgent)) {
+      // Android: endereço interno do perfil, direcionado ao Instagram convencional.
+      // O link HTTPS permanece como alternativa quando o aplicativo não responde.
+      if (/Android/i.test(navigator.userAgent)) {
         document.querySelectorAll('a[href^="https://www.instagram.com/"]').forEach((link) => {
           const url = new URL(link.href);
-          if (!/^\/[A-Za-z0-9._]+\/?$/.test(url.pathname)) return;
-          const web = 'https://www.instagram.com' + url.pathname.replace(/\/?$/, '/');
-          link.href = 'intent://www.instagram.com' + new URL(web).pathname +
-            '#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=' +
-            encodeURIComponent(web) + ';end';
-          link.removeAttribute('target');
+          const username = url.pathname.replace(/^\/|\/$/g, '');
+          if (!/^[A-Za-z0-9._]+$/.test(username)) return;
+          const web = 'https://www.instagram.com/' + username + '/';
+          if (/Chrome\//i.test(navigator.userAgent) && !/; wv\)/i.test(navigator.userAgent)) {
+            link.href = 'intent://user?username=' + encodeURIComponent(username) +
+              '#Intent;scheme=instagram;package=com.instagram.android;S.browser_fallback_url=' +
+              encodeURIComponent(web) + ';end';
+            link.removeAttribute('target');
+          }
         });
       }
+      document.querySelectorAll('[data-copy-instagram]').forEach((button) => {
+        button.addEventListener('click', () => copyText(button.dataset.copyInstagram, 'Perfil copiado! Abra o Instagram instalado e pesquise o nome.'));
+      });
 
       // Inicialização
       const savedFont = loadStorage(STORAGE_KEY_FONT, 0);
