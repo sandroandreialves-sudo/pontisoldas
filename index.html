@@ -1263,6 +1263,20 @@
         });
       });
 
+      // No Chrome para Android, solicita especificamente o Instagram convencional.
+      // Outros navegadores e iOS mantêm os links HTTPS normais.
+      if (/Android/i.test(navigator.userAgent) && /Chrome\//i.test(navigator.userAgent) && !/; wv\)|SamsungBrowser|EdgA|OPR\//i.test(navigator.userAgent)) {
+        document.querySelectorAll('a[href^="https://www.instagram.com/"]').forEach((link) => {
+          const url = new URL(link.href);
+          if (!/^\/[A-Za-z0-9._]+\/?$/.test(url.pathname)) return;
+          const web = 'https://www.instagram.com' + url.pathname.replace(/\/?$/, '/');
+          link.href = 'intent://www.instagram.com' + new URL(web).pathname +
+            '#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=' +
+            encodeURIComponent(web) + ';end';
+          link.removeAttribute('target');
+        });
+      }
+
       // Inicialização
       const savedFont = loadStorage(STORAGE_KEY_FONT, 0);
       applyFontScale(Number(savedFont) || 0);
